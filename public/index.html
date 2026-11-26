@@ -801,6 +801,15 @@ body{background:var(--bg);color:var(--fg)}
         </div>
       </div>
     </sc-if>
+    <sc-if value="{{hasNextYr}}" hint-placeholder-val="{{ true }}">
+    <div class="card" style="padding: 20px; display: flex; flex-direction: column; gap: 10px">
+      <div style="display: flex; justify-content: space-between; align-items: center"><span class="eyebrow">Next year · {{nyLabel}}</span><button type="button" data-on-click="{{goNextYr}}" style="background: none; border: 0; padding: 0; font: 600 12.5px/1 Inter, sans-serif; color: #002E38; cursor: pointer">Budget →</button></div>
+      <div style="display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap"><span class="gruffy" style="font-size: 30px; font-weight: 600; line-height: 1">{{nyCommittedL}}</span><span style="font: 500 12.5px/1.3 Inter, sans-serif; color: #5B6F74">committed {{nyBudgetL}}</span></div>
+      <span style="font: 500 13px/1.35 Inter, sans-serif">{{nyCount}}</span>
+      <sc-for list="{{nyEvents}}" as="n" hint-placeholder-count="2"><span style="font: 400 12.5px/1.35 Inter, sans-serif; color: #2D4A51">{{n.name}} · {{n.when}}</span></sc-for>
+      <span style="font: 600 12.5px/1.35 Inter, sans-serif; color: #C21F62">{{nyNextPay}}</span>
+    </div>
+    </sc-if>
     <sc-if value="{{hasDecisions}}" hint-placeholder-val="{{ true }}">
     <div class="card" style="padding: 20px 20px 10px; border-color: rgba(224,54,124,0.35)">
       <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px"><span class="eyebrow">Decisions needed</span><button type="button" data-on-click="{{goPipe}}" style="background: none; border: 0; padding: 0; font: 600 12.5px/1 Inter, sans-serif; color: #002E38; display: flex; gap: 4px; align-items: center">Pipeline<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0"><path d="M5 12h14"></path><path d="M13 6l6 6-6 6"></path></svg></button></div>
@@ -1118,6 +1127,7 @@ If something needs a change to how the Hub itself works (a new page, button or l
     <h1 class="gruffy" style="font-weight: 600; font-size: 40px; line-height: 1.05; letter-spacing: -0.02em; margin: 0">Leads and results</h1>
     <p style="font: 400 16px/1.6 Inter, sans-serif; color: #5B6F74; max-width: 760px; margin: 12px 0 0">What each event cost and what it brought back. Leads and MQLs come from each event’s Results tab, costs from its Budget tab (committed, ex VAT), and scores from the BD feedback form.</p>
   </div>
+  <div style="display: flex; gap: 8px; flex-wrap: wrap"><sc-for list="{{roiYears}}" as="y" hint-placeholder-count="2"><button type="button" data-on-click="{{y.pick}}" style="border: 1px solid rgba(0,46,56,0.16); border-radius: 999px; padding: 9px 14px; font: 600 12.5px/1 Inter, sans-serif; background: {{y.bg}}; color: {{y.fg}}">{{y.label}}</button></sc-for></div>
   <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px">
     <sc-for list="{{roiKpis}}" as="k" hint-placeholder-count="6"><div class="card" style="padding: 18px; display: flex; flex-direction: column; gap: 8px"><span class="th">{{k.k}}</span><span class="gruffy" style="font-size: 28px; font-weight: 600; line-height: 1; color: #002E38">{{k.v}}</span><span style="font: 400 12.5px/1.35 Inter, sans-serif; color: #5B6F74">{{k.sub}}</span></div></sc-for>
   </div>
@@ -1148,6 +1158,7 @@ If something needs a change to how the Hub itself works (a new page, button or l
     <sc-if value="{{canEdit}}" hint-placeholder-val="{{ true }}"><button type="button" data-on-click="{{setAnnual}}" style="border: 1px solid rgba(0,46,56,0.16); background: #FFFFFF; color: #002E38; border-radius: 999px; padding: 9px 14px; font: 600 12.5px/1 Inter, sans-serif; display: inline-flex; gap: 6px; align-items: center"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"></path><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"></path></svg>Set budget</button></sc-if></div>
     <p style="font: 400 16px/1.6 Inter, sans-serif; color: #5B6F74; max-width: 760px; margin: 12px 0 0">Every event’s cost lines added up in one place. Figures come straight from each event’s Budget tab, so update costs there and this page follows. Amounts are ex VAT.</p>
   </div>
+  <div style="display: flex; gap: 8px; flex-wrap: wrap"><sc-for list="{{spYears}}" as="y" hint-placeholder-count="2"><button type="button" data-on-click="{{y.pick}}" style="border: 1px solid rgba(0,46,56,0.16); border-radius: 999px; padding: 9px 14px; font: 600 12.5px/1 Inter, sans-serif; background: {{y.bg}}; color: {{y.fg}}">{{y.label}}</button></sc-for></div>
   <div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px">
     <sc-for list="{{spKpis}}" as="k" hint-placeholder-count="5"><div class="card" style="padding: 18px; display: flex; flex-direction: column; gap: 8px"><span class="th">{{k.k}}</span><span class="gruffy" style="font-size: 28px; font-weight: 600; line-height: 1; color: {{k.color}}">{{k.v}}</span><span style="font: 400 12.5px/1.35 Inter, sans-serif; color: #5B6F74">{{k.sub}}</span></div></sc-for>
   </div>
@@ -1168,11 +1179,16 @@ If something needs a change to how the Hub itself works (a new page, button or l
       <button type="button" data-on-click="{{r.open}}" style="display: grid; grid-template-columns: 2fr 0.8fr 1fr 1fr 1fr 1fr 0.6fr 0.9fr; gap: 12px; width: 100%; text-align: left; border: 0; border-top: 1px solid rgba(0,46,56,0.08); background: #FFFFFF; padding: 13px 20px; align-items: center; font: 500 13.5px/1.35 Inter, sans-serif; color: #002E38"><span style="font-weight: 600">{{r.name}}</span><span style="color: #5B6F74">{{r.date}}</span><span style="font-weight: 700">{{r.forecastL}}</span><span>{{r.committedL}}</span><span style="color: #0B6433">{{r.actualL}}</span><span>{{r.toPayL}}</span><span>{{r.leadsL}}</span><span>{{r.cplL}}</span></button>
     </sc-for>
   </div>
+  <sc-if value="{{hasSpCash}}" hint-placeholder-val="{{ true }}"><div class="card" style="overflow: hidden">
+    <div style="padding: 18px 20px 12px; display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap"><span class="eyebrow">Money out by financial year</span><span style="font: 400 12.5px/1.3 Inter, sans-serif; color: #5B6F74">When it’s paid (or due), Sept–Aug. Use this to match finance.</span></div>
+    <div style="display: grid; grid-template-columns: 1fr 1.4fr 1.6fr 1fr; gap: 12px; padding: 12px 20px; background: #F7F0E8"><span class="th">Financial year</span><span class="th">For that year’s events</span><span class="th">Deposits for other years’ events</span><span class="th">Total</span></div>
+    <sc-for list="{{spCash}}" as="c" hint-placeholder-count="2"><div style="display: grid; grid-template-columns: 1fr 1.4fr 1.6fr 1fr; gap: 12px; padding: 12px 20px; border-top: 1px solid rgba(0,46,56,0.08); background: {{c.bg}}; font: 500 13.5px/1.35 Inter, sans-serif"><span style="font-weight: 600">{{c.fy}}</span><span>{{c.ownL}}</span><span>{{c.otherL}}</span><span style="font-weight: 700">{{c.totalL}}</span></div></sc-for>
+  </div></sc-if>
   <div class="card" style="overflow: hidden">
-    <div style="padding: 18px 20px 12px; display: flex; justify-content: space-between; align-items: baseline"><span class="eyebrow">Still to pay · {{spToPayL}}</span><span style="font: 400 12.5px/1.3 Inter, sans-serif; color: #5B6F74">Anything not marked Paid, soonest event first</span></div>
-    <div style="display: grid; grid-template-columns: 1.6fr 2fr 1.4fr 1fr 1fr; gap: 12px; padding: 12px 20px; background: #F7F0E8"><span class="th">Event</span><span class="th">Item</span><span class="th">Supplier</span><span class="th">Amount</span><span class="th">Status</span></div>
+    <div style="padding: 18px 20px 12px; display: flex; justify-content: space-between; align-items: baseline"><span class="eyebrow">Still to pay · {{spToPayL}}</span><span style="font: 400 12.5px/1.3 Inter, sans-serif; color: #5B6F74">Anything not marked Paid, soonest payment first</span></div>
+    <div style="display: grid; grid-template-columns: 1.5fr 1.8fr 1.3fr 1.4fr 0.9fr 1fr; gap: 12px; padding: 12px 20px; background: #F7F0E8"><span class="th">Event</span><span class="th">Item</span><span class="th">Supplier</span><span class="th">Due</span><span class="th">Amount</span><span class="th">Status</span></div>
     <sc-for list="{{spUnpaid}}" as="u" hint-placeholder-count="5">
-      <button type="button" data-on-click="{{u.open}}" style="display: grid; grid-template-columns: 1.6fr 2fr 1.4fr 1fr 1fr; gap: 12px; width: 100%; text-align: left; border: 0; border-top: 1px solid rgba(0,46,56,0.08); background: #FFFFFF; padding: 12px 20px; align-items: center; font: 500 13.5px/1.35 Inter, sans-serif; color: #002E38"><span style="font-weight: 600">{{u.ev}}</span><span>{{u.item}}</span><span style="color: #5B6F74">{{u.supplier}}</span><span style="font-weight: 700">{{u.amountL}}</span><span><span class="pill" style="background: {{u.status.bg}}; color: {{u.status.fg}}">{{u.status.label}}</span></span></button>
+      <button type="button" data-on-click="{{u.open}}" style="display: grid; grid-template-columns: 1.5fr 1.8fr 1.3fr 1.4fr 0.9fr 1fr; gap: 12px; width: 100%; text-align: left; border: 0; border-top: 1px solid rgba(0,46,56,0.08); background: #FFFFFF; padding: 12px 20px; align-items: center; font: 500 13.5px/1.35 Inter, sans-serif; color: #002E38"><span style="font-weight: 600">{{u.ev}}</span><span>{{u.item}}</span><span style="color: #5B6F74">{{u.supplier}}</span><span style="font: 500 12.5px/1.3 Inter, sans-serif; color: {{u.dueFg}}">{{u.dueL}}</span><span style="font-weight: 700">{{u.amountL}}</span><span><span class="pill" style="background: {{u.status.bg}}; color: {{u.status.fg}}">{{u.status.label}}</span></span></button>
     </sc-for>
     <sc-if value="{{spNoUnpaid}}" hint-placeholder-val="{{ false }}"><div style="padding: 18px 20px; border-top: 1px solid rgba(0,46,56,0.08); color: #5B6F74; font: 400 13.5px/1.4 Inter, sans-serif">Everything’s marked paid.</div></sc-if>
   </div>
@@ -2137,7 +2153,7 @@ If something needs a change to how the Hub itself works (a new page, button or l
       const shipLines = (ev.shipments || []).map((sh) => { const ss = shipState(ev, sh); const maxC = Math.max(...(sh.options || []).map((o) => o.cost)); if (typeof sh.paid === 'number') return ['Print delivery', sh.from, sh.paid, sh.paid, 'Paid', 'Paid with the print order' + (ss.opt ? ' · ' + ss.opt.label + ' to ' + person(sh.to).name : '')]; return ['Print delivery', sh.from, ss.opt ? ss.opt.cost : maxC, 0, ss.opt ? 'Committed' : 'Estimate', ss.opt ? ss.opt.label + ' to ' + person(sh.to).name : 'Rush £20 or Express £15 - not chosen yet']; });
       const lines = (ev.budgetLines || []).concat(shipLines).map((l) => {
         const est = l[2], act = l[3], committed = ['Paid', 'Committed', 'Booked', 'Part-paid'].includes(l[4]);
-        return { cat: l[0], supplier: l[1] || '-', est, act, vat: Math.round((act || est) * 0.2), status: pill(l[4]), note: l[5] || '', committed, estL: gbp(est), actL: act ? gbp(act) : '-', vatL: (act || est) ? gbp((act || est) * 0.2) : '-' };
+        return { cat: l[0], supplier: l[1] || '-', due: l[6] || '', paidOn: l[7] || '', est, act, vat: Math.round((act || est) * 0.2), status: pill(l[4]), note: [l[5], l[6] ? 'Due ' + full(l[6]) : '', l[7] ? 'Paid ' + full(l[7]) : ''].filter(Boolean).join(' · '), committed, estL: gbp(est), actL: act ? gbp(act) : '-', vatL: (act || est) ? gbp((act || est) * 0.2) : '-' };
       });
       const committed = lines.filter((l) => l.committed).reduce((s, l) => s + Math.max(l.est, l.act), 0);
       const actual = lines.reduce((s, l) => s + l.act, 0);
@@ -2153,7 +2169,13 @@ If something needs a change to how the Hub itself works (a new page, button or l
 
     const all = EVENTS.map((ev) => ({ ev, c: calc(ev) }));
     const byId = {}; all.forEach((x) => { byId[x.ev.id] = x; });
-    const TERMS = [{ n: 1, label: 'Term 1', sub: 'Autumn 2026', from: '2026-09-01', to: '2026-12-31' }, { n: 2, label: 'Term 2', sub: 'Spring 2027', from: '2027-01-01', to: '2027-04-10' }, { n: 3, label: 'Term 3', sub: 'Summer 2027', from: '2027-04-11', to: '2027-08-31' }];
+    const TERMS = [2026, 2027, 2028].flatMap((y, i) => { const yr = y + '-' + String(y + 1).slice(2); return [
+      { n: i * 3 + 1, yr, label: 'Term 1', sub: 'Autumn ' + y, from: y + '-09-01', to: y + '-12-31' },
+      { n: i * 3 + 2, yr, label: 'Term 2', sub: 'Spring ' + (y + 1), from: (y + 1) + '-01-01', to: (y + 1) + '-04-10' },
+      { n: i * 3 + 3, yr, label: 'Term 3', sub: 'Summer ' + (y + 1), from: (y + 1) + '-04-11', to: (y + 1) + '-08-31' }]; });
+    const termAt = (d) => { d = String(d || ''); const t = TERMS.find((x) => d >= x.from && d <= x.to); return t ? t.n : (d && d < TERMS[0].from ? 1 : TERMS[TERMS.length - 1].n); };
+    const yrOf = (d) => (TERMS.find((t) => t.n === termAt(d)) || TERMS[0]).yr;
+    const CUR_YR = (TERMS.find((t) => TODAY >= D(t.from) && TODAY <= D(t.to)) || TERMS[0]).yr;
     const curTerm = (TERMS.find((t) => TODAY >= D(t.from) && TODAY <= D(t.to)) || TERMS[0]).n;
 
     /* ---- merch: stock is master, allocations roll up across events ---- */
@@ -2196,12 +2218,12 @@ const PORTAL_KINDS = ['Exhibitor portal', 'Badges and registration', 'Stand serv
         barColor: c.overdue ? '#E0367C' : '#1F9D57', open: () => set({ screen: 'event', eventId: ev.id, tab: 'overview', taskFilter: 'all', taskCat: 'All' }),
         dot: (PAL[c.status] || N)[1], active: (S.screen === 'event' || S.screen === 'briefing') && S.eventId === ev.id };
     };
-    const terms = TERMS.filter((t) => all.some((x) => x.ev.term === t.n)).filter((t) => S.term === 'all' || String(t.n) === S.term).map((t) => ({ ...t, title: t.label + ' · ' + t.sub, events: all.filter((x) => x.ev.term === t.n).map(card) }));
-    const navTerms = TERMS.filter((t) => all.some((x) => x.ev.term === t.n)).map((t) => ({ title: t.label + ' · ' + t.sub, events: all.filter((x) => x.ev.term === t.n).map(card).map((e) => ({ ...e, bg: e.active ? 'rgba(255,255,255,.08)' : 'transparent', fg: e.active ? '#FFFFFF' : '#A9BCC0' })) }));
+    const terms = TERMS.filter((t) => all.some((x) => termAt(x.ev.start) === t.n)).filter((t) => S.term === 'all' || String(t.n) === S.term).map((t) => ({ ...t, title: t.label + ' · ' + t.sub, events: all.filter((x) => termAt(x.ev.start) === t.n).map(card) }));
+    const navTerms = TERMS.filter((t) => all.some((x) => termAt(x.ev.start) === t.n)).map((t) => ({ title: (t.yr !== CUR_YR ? t.yr + ' · ' : '') + t.label + ' · ' + t.sub, events: all.filter((x) => termAt(x.ev.start) === t.n).map(card).map((e) => ({ ...e, bg: e.active ? 'rgba(255,255,255,.08)' : 'transparent', fg: e.active ? '#FFFFFF' : '#A9BCC0' })) }));
 
     const upcoming = all.filter((x) => !x.c.past);
     const kpis = [
-      { label: 'Upcoming events', value: String(upcoming.length), sub: all.filter((x) => x.ev.term === curTerm && !x.c.past).length + ' this term · ' + upcoming.filter((x) => x.ev.briefShared).length + ' briefings shared', color: '#002E38' },
+      { label: 'Upcoming events', value: String(upcoming.length), sub: all.filter((x) => termAt(x.ev.start) === curTerm && !x.c.past).length + ' this term · ' + upcoming.filter((x) => x.ev.briefShared).length + ' briefings shared', color: '#002E38' },
       { label: 'Need attention', value: String(all.filter((x) => x.c.alerts.length && !x.c.past).length), sub: all.reduce((s, x) => s + x.c.overdue, 0) + ' overdue tasks', color: all.some((x) => x.c.alerts.length && !x.c.past) ? '#C21F62' : '#002E38' },
       { label: 'Committed spend', value: gbp(Math.round(all.reduce((s, x) => s + x.c.committed, 0))), sub: 'of ' + gbp(Math.round(all.reduce((s, x) => s + x.c.budget, 0))) + ' planned · ' + gbp(Math.round(all.reduce((s, x) => s + x.c.actual, 0))) + ' paid', color: '#002E38' },
       { label: 'Leads so far', value: String(all.reduce((s, x) => s + (Number(((S.results || {})[x.ev.id] || {}).leads) || 0), 0)), sub: all.reduce((s, x) => s + (Number(((S.results || {})[x.ev.id] || {}).mqls) || 0), 0) + ' qualified (MQLs)', color: '#002E38' }
@@ -2471,7 +2493,7 @@ const PORTAL_KINDS = ['Exhibitor portal', 'Badges and registration', 'Stand serv
     const DEC = S.decide || {};
     const isHidden = (p) => { const d = (DEC[rowId(p)] || {}).d; return d === 'approved' || d === 'declined' || (p.ruledOut && d !== 'restored'); };
     const INIT_ID = (x) => { const k = String(x || '').split('/')[0].trim(); return INITIALS[k.toUpperCase()] || INITIALS[k] || (PEOPLE[k.toLowerCase()] ? k.toLowerCase() : ''); };
-    const termOf = (d) => { const t = TERMS.find((x) => d >= x.from && d <= x.to); return t ? t.n : (d < TERMS[0].from ? 1 : 3); };
+    const termOf = termAt;
     const approve = (p, dateIn) => {
       const date = p.date || dateIn;
       if (!/^\d{4}-\d{2}-\d{2}$/.test(date || '')) { set({ actErr: 'Pick the event date first.' }); return; }
@@ -2496,7 +2518,7 @@ const PORTAL_KINDS = ['Exhibitor portal', 'Badges and registration', 'Stand serv
       const id = rowId(p); const a = S.act && S.act.id === id ? S.act.kind : ''; const inputId = 'act-' + id;
       const read = () => { const el = typeof document !== 'undefined' && document.getElementById(inputId); return el ? el.value : (drafts[id] || ''); };
       const tpl = /exhib/i.test(p.type || '') ? 'exhibition' : 'conference';
-      const termL = p.date ? ((TERMS.find((t) => t.n === termOf(p.date)) || {}).label || 'its term') : 'its term';
+      const termL = p.date ? ((tt) => tt ? tt.label + ' · ' + tt.sub : 'its term')(TERMS.find((t) => t.n === termOf(p.date))) : 'its term';
       return { open: !!a, isDecline: a === 'decline', isApprove: a === 'approve', needsDate: a === 'approve' && !p.date, inputId, err: a ? (S.actErr || '') : '', hasErr: !!a && !!S.actErr,
         approveMsg: 'Add “' + p.name + '” to your events? It gets the ' + tpl + ' task plan and shows in the menu under ' + termL + '.',
         setDraft: (e) => { drafts[id] = e.target.value; },
@@ -2517,7 +2539,7 @@ const PORTAL_KINDS = ['Exhibitor portal', 'Badges and registration', 'Stand serv
     const pipeRows = PIPELINE.filter((p) => !isHidden(p)).map((p) => pipeRow(p, 'Pipeline')).concat(REQUESTS.filter((p) => !isHidden(p)).map((p) => pipeRow(p, 'Request')))
       .filter((r) => r.flag.label !== 'Date passed').sort((a, b) => a.sortKey.localeCompare(b.sortKey));
     const reqRows = [];
-    const TABDEF = TERMS.map((t) => ({ k: 't' + t.n, label: t.label + ' · ' + t.sub })).concat([{ k: 'later', label: 'Later' }, { k: 'tbc', label: 'Date TBC' }]);
+    const TABDEF = TERMS.map((t) => ({ k: 't' + t.n, label: (t.yr !== CUR_YR ? t.yr + ' · ' : '') + t.label + ' · ' + t.sub })).concat([{ k: 'later', label: 'Later' }, { k: 'tbc', label: 'Date TBC' }]);
     const allRows = pipeRows.concat(reqRows);
     const firstTab = (TABDEF.find((t) => allRows.some((r) => r.bucket === t.k)) || TABDEF[0]).k;
     const curTab = S.pipeTab || firstTab;
@@ -2706,10 +2728,12 @@ const PORTAL_KINDS = ['Exhibitor portal', 'Badges and registration', 'Stand serv
 
     /* ================= BUDGET & SPEND (all events) ================= */
     const SP = (() => {
-      const annual = Number((SETTINGS || {}).eventsBudget) || 0;
-      const rows = all.filter((x) => x.ev.booking !== 'Cancelled').map((x) => { const { ev: e, c: cc } = x; const RR = (S.results || {})[e.id] || {}; const leads = Number(RR.leads) || 0;
+      const SPY = S.spYear || CUR_YR; const bKey = SPY === '2026-27' ? 'eventsBudget' : 'eventsBudget_' + SPY.replace('-', '_');
+      const annual = Number((SETTINGS || {})[bKey]) || 0;
+      const spYears = Array.from(new Set(all.map((x) => yrOf(x.ev.start)))).sort().map((y) => ({ label: y, bg: y === SPY ? '#002E38' : '#FFFFFF', fg: y === SPY ? '#FFFFFF' : '#002E38', pick: () => set({ spYear: y }) }));
+      const rows = all.filter((x) => x.ev.booking !== 'Cancelled' && yrOf(x.ev.start) === SPY).map((x) => { const { ev: e, c: cc } = x; const RR = (S.results || {})[e.id] || {}; const leads = Number(RR.leads) || 0;
         const toPay = cc.lines.filter((l) => l.status.label !== 'Paid').reduce((s, l) => s + Math.max(0, Math.max(l.est, l.act) - l.act), 0);
-        return { id: e.id, name: e.short || e.name, date: dm(e.start), start: e.start, term: e.term, forecast: cc.forecast, committed: cc.committed, actual: cc.actual, toPay,
+        return { id: e.id, name: e.short || e.name, date: dm(e.start), start: e.start, term: termAt(e.start), forecast: cc.forecast, committed: cc.committed, actual: cc.actual, toPay,
           forecastL: gbp(cc.forecast), committedL: gbp(cc.committed), actualL: cc.actual ? gbp(cc.actual) : '-', toPayL: toPay ? gbp(toPay) : '-', leadsL: leads ? String(leads) : '-', cplL: leads && cc.forecast ? gbp(Math.round(cc.forecast / leads)) : '-',
           past: cc.past, open: () => set({ screen: 'event', eventId: e.id, tab: 'budget' }) }; }).sort((a, b) => a.start.localeCompare(b.start));
       const sum = (k) => rows.reduce((s, r) => s + r[k], 0);
@@ -2717,12 +2741,20 @@ const PORTAL_KINDS = ['Exhibitor portal', 'Badges and registration', 'Stand serv
       const base = Math.max(annual, forecast, 1); const pc = (n) => Math.min(100, Math.round(n / base * 100));
       const unpaid = [];
       all.forEach((x) => x.c.lines.forEach((l) => { if (l.status.label === 'Paid') return; const due = Math.max(l.est, l.act) - l.act; if (due <= 0 && l.status.label !== 'Cost TBC') return;
-        unpaid.push({ ev: x.ev.short || x.ev.name, start: x.ev.start, item: l.cat, supplier: l.supplier, amountL: due > 0 ? gbp(due) : 'TBC', status: l.status, open: () => set({ screen: 'event', eventId: x.ev.id, tab: 'budget' }) }); }));
-      unpaid.sort((a, b) => a.start.localeCompare(b.start));
+        const dd = l.due || ''; const late = dd && dd < TODAY_ISO;
+        unpaid.push({ ev: x.ev.short || x.ev.name, start: x.ev.start, key: dd || x.ev.start, amt: due, item: l.cat, supplier: l.supplier, amountL: due > 0 ? gbp(due) : 'TBC', status: l.status, dueL: dd ? full(dd) + (yrOf(dd) !== yrOf(x.ev.start) ? ' · paid in ' + yrOf(dd) : '') : 'Not set', dueFg: late ? '#C21F62' : dd ? '#002E38' : '#8BA0A4', open: () => set({ screen: 'event', eventId: x.ev.id, tab: 'budget' }) }); }));
+      unpaid.sort((a, b) => a.key.localeCompare(b.key));
+      // money out by financial year (Sept–Aug): paid on its paid date, still to pay on its due date, otherwise the event's year
+      const cash = {}; const addC = (fy, own, n) => { if (!n) return; const c = cash[fy] || (cash[fy] = { own: 0, other: 0 }); if (own) c.own += n; else c.other += n; };
+      all.filter((x) => x.ev.booking !== 'Cancelled').forEach((x) => { const ey = yrOf(x.ev.start); x.c.lines.forEach((l) => { const tot = Math.max(l.est, l.act); if (l.act) { const fy = yrOf(l.paidOn || x.ev.start); addC(fy, fy === ey, l.act); } if (l.status.label !== 'Paid' && tot > l.act) { const fy = yrOf(l.due || x.ev.start); addC(fy, fy === ey, tot - l.act); } }); });
+      const spCash = Object.keys(cash).sort().map((fy) => ({ fy, ownL: gbp(Math.round(cash[fy].own)), otherL: cash[fy].other ? gbp(Math.round(cash[fy].other)) : '-', totalL: gbp(Math.round(cash[fy].own + cash[fy].other)), bg: fy === SPY ? '#F7F0E8' : '#FFFFFF' }));
+      const NY = (TERMS.find((t) => t.yr > CUR_YR) || {}).yr || ''; const nyKey = 'eventsBudget_' + NY.replace('-', '_'); const nyBudget = Number((SETTINGS || {})[nyKey]) || 0;
+      const nyEv = all.filter((x) => x.ev.booking !== 'Cancelled' && yrOf(x.ev.start) === NY); const nyCommitted = nyEv.reduce((t, x) => t + x.c.committed, 0);
+      const nextPay = unpaid.filter((u) => u.key >= TODAY_ISO && u.amt > 0)[0];
       const byTerm = TERMS.map((t) => { const rs = rows.filter((r) => r.term === t.n); const f = rs.reduce((s, r) => s + r.forecast, 0), a = rs.reduce((s, r) => s + r.actual, 0); return { label: t.label + ' · ' + t.sub, n: String(rs.length), forecastL: gbp(f), actualL: gbp(a), pct: pc(f) }; }).filter((t) => t.n !== '0');
-      return { spRows: rows, spUnpaid: unpaid.slice(0, 30), spHasUnpaid: unpaid.length > 0, spNoUnpaid: unpaid.length === 0, spByTerm: byTerm,
+      return { spCash, hasSpCash: spCash.length > 0, hasNextYr: nyEv.length > 0, nyLabel: NY, nyCount: String(nyEv.length) + (nyEv.length === 1 ? ' event booked' : ' events booked'), nyCommittedL: gbp(Math.round(nyCommitted)), nyBudgetL: nyBudget ? 'of ' + gbp(nyBudget) + ' budget' : '· budget not set yet', nyNextPay: nextPay ? 'Next payment: ' + nextPay.amountL + ' · ' + nextPay.ev + ' · ' + nextPay.dueL.split(' · ')[0] : 'No payment dates added yet', nyEvents: nyEv.slice(0, 4).map((x) => ({ name: x.ev.short || x.ev.name, when: full(x.ev.start) })), goNextYr: () => set({ screen: 'spend', spYear: NY }), spYears, spYear: SPY, spRows: rows, spUnpaid: unpaid.slice(0, 30), spHasUnpaid: unpaid.length > 0, spNoUnpaid: unpaid.length === 0, spByTerm: byTerm,
         spKpis: [
-          { k: 'Events budget 2026-27', v: annual ? gbp(annual) : 'Not set', sub: annual ? 'Set by Marketing' : 'Click “Set budget” to add it', color: '#002E38' },
+          { k: 'Events budget ' + SPY, v: annual ? gbp(annual) : 'Not set', sub: annual ? 'Set by Marketing' : 'Click “Set budget” to add it', color: '#002E38' },
           { k: 'Forecast spend', v: gbp(Math.round(forecast)), sub: rows.length + ' events, estimates or actuals', color: annual && forecast > annual ? '#C21F62' : '#002E38' },
           { k: 'Committed', v: gbp(Math.round(committed)), sub: 'Booked, part-paid or paid', color: '#002E38' },
           { k: 'Paid so far', v: gbp(Math.round(actual)), sub: 'Actual amounts entered', color: '#0B6433' },
@@ -3080,8 +3112,8 @@ const PORTAL_KINDS = ['Exhibitor portal', 'Badges and registration', 'Stand serv
         const arr = (evE.budgetLines || []).slice(); const l = E.idx >= 0 ? arr[E.idx] : ['', '', 0, 0, 'Estimate', ''];
         title = E.idx >= 0 ? 'Edit cost line' : 'Add a cost line';
         fields = [F('cat', 'What it’s for', 'text', l[0]), F('sup', 'Supplier', 'text', l[1]), F('est', 'Estimated (£, ex VAT)', 'number', l[2] || ''), F('act', 'Actual paid (£, ex VAT)', 'number', l[3] || ''),
-          F('st', 'Status', 'chips', l[4] || 'Estimate', { options: ['Estimate', 'Cost TBC', 'Committed', 'Part-paid', 'Paid'].map((x) => ({ v: x, label: x })) }), F('note', 'Notes', 'text', l[5])];
-        save = () => { const v = vals(); if (!v.cat) return err('Say what the cost is for.'); const row = [v.cat, v.sup, v.est || 0, v.act || 0, v.st, v.note]; if (E.idx >= 0) arr[E.idx] = row; else arr.push(row); this.patchEvent && this.patchEvent(evE.id, { budgetLines: arr }); done(); };
+          F('st', 'Status', 'chips', l[4] || 'Estimate', { options: ['Estimate', 'Cost TBC', 'Committed', 'Part-paid', 'Paid'].map((x) => ({ v: x, label: x })) }), F('due', 'Payment due', 'date', l[6] || '', { hint: 'When the invoice or deposit must be paid. Next year’s events are often paid partly this year.' }), F('paidOn', 'Date paid', 'date', l[7] || ''), F('note', 'Notes', 'text', l[5])];
+        save = () => { const v = vals(); if (!v.cat) return err('Say what the cost is for.'); const row = [v.cat, v.sup, v.est || 0, v.act || 0, v.st, v.note, v.due || '', v.paidOn || '']; if (E.idx >= 0) arr[E.idx] = row; else arr.push(row); this.patchEvent && this.patchEvent(evE.id, { budgetLines: arr }); done(); };
         if (E.idx >= 0) del = () => { arr.splice(E.idx, 1); this.patchEvent && this.patchEvent(evE.id, { budgetLines: arr }); done(); };
       }
       if (E.kind === 'attendee' && evE) {
@@ -3121,8 +3153,9 @@ const PORTAL_KINDS = ['Exhibitor portal', 'Badges and registration', 'Stand serv
           this.patchMaster && this.patchMaster({ PEOPLE: { [id]: rec }, INITIALS: { [init]: id } }); done(); };
       }
       if (E.kind === 'annual') {
-        title = 'Events budget 2026-27'; fields = [F('amount', 'Total events budget (£, ex VAT)', 'number', (SETTINGS || {}).eventsBudget || '')];
-        save = () => { const v = vals(); this.patchMaster && this.patchMaster({ SETTINGS: { eventsBudget: v.amount || 0 } }); done(); };
+        const SPY2 = S.spYear || CUR_YR; const bKey2 = SPY2 === '2026-27' ? 'eventsBudget' : 'eventsBudget_' + SPY2.replace('-', '_');
+        title = 'Events budget ' + SPY2; fields = [F('amount', 'Total events budget (£, ex VAT)', 'number', (SETTINGS || {})[bKey2] || '')];
+        save = () => { const v = vals(); this.patchMaster && this.patchMaster({ SETTINGS: Object.assign({}, SETTINGS || {}, { [bKey2]: v.amount || 0 }) }); done(); };
       }
       if (E.kind === 'merch') {
         const arr = MERCH.map((m) => Object.assign({}, m)); const i = arr.findIndex((m) => m.id === E.mid); const m = arr[i] || {};
@@ -3148,7 +3181,8 @@ const PORTAL_KINDS = ['Exhibitor portal', 'Badges and registration', 'Stand serv
       ...ED,
       ...(() => {
         const R0 = S.results || {}; const num = (v) => Number(String(v == null ? '' : v).replace(/[^0-9.]/g, '')) || 0;
-        const rows = all.filter((x) => x.ev.booking !== 'Cancelled' && (x.c.past || x.c.live || R0[x.ev.id] && R0[x.ev.id].leads)).map((x) => { const e = x.ev, r = R0[e.id] || {}; const leads = num(r.leads), mqls = num(r.mqls), cost = x.c.committed || x.c.forecast || 0;
+        const RY = S.roiYear || CUR_YR; const roiYears = Array.from(new Set(all.map((x) => yrOf(x.ev.start)))).sort().map((y) => ({ label: y, bg: y === RY ? '#002E38' : '#FFFFFF', fg: y === RY ? '#FFFFFF' : '#002E38', pick: () => set({ roiYear: y }) }));
+        const rows = all.filter((x) => x.ev.booking !== 'Cancelled' && yrOf(x.ev.start) === RY && (x.c.past || x.c.live || R0[x.ev.id] && R0[x.ev.id].leads)).map((x) => { const e = x.ev, r = R0[e.id] || {}; const leads = num(r.leads), mqls = num(r.mqls), cost = x.c.committed || x.c.forecast || 0;
           const fb = (e.feedback || []).filter((f) => f && f.by); const rated = fb.filter((f) => f.rating); const val = rated.length ? rated.reduce((t, f) => t + Number(f.rating), 0) / rated.length : 0;
           const ag = fb.map((f) => f.rebook).filter(Boolean); const yes = ag.filter((a) => /^yes/i.test(a)).length, no = ag.filter((a) => /^(no|probably not)/i.test(a)).length;
           const again = !ag.length ? 'Not said' : yes && !no ? 'Yes' : no && !yes ? 'No' : 'Mixed';
@@ -3165,7 +3199,7 @@ const PORTAL_KINDS = ['Exhibitor portal', 'Badges and registration', 'Stand serv
           return { title, rows: Object.keys(m).sort().map((k) => { const rs = m[k], L = rs.reduce((t, r) => t + r.leads, 0), M = rs.reduce((t, r) => t + r.mqls, 0), C = rs.filter((r) => r.leads).reduce((t, r) => t + r.cost, 0);
             return { k, n: rs.length + (rs.length === 1 ? ' event' : ' events'), leads: String(L), mqls: String(M), cpl: L && C ? gbp(Math.round(C / L)) : '-' }; }) }; };
         return { isRoi: S.screen === 'roi', goRoi: () => set({ screen: 'roi' }), roiNavBg: S.screen === 'roi' ? 'rgba(255,255,255,.08)' : 'transparent', roiNavFg: S.screen === 'roi' ? '#FFFFFF' : '#A9BCC0',
-          roiKpis: kpis, roiRows: rows.map((r) => r.row), noRoi: !rows.length, roiGroups: [group('By region', (r) => normReg(r.e.region)), group('By type', (r) => r.e.type)] }; })(),
+          roiYears, roiKpis: kpis, roiRows: rows.map((r) => r.row), noRoi: !rows.length, roiGroups: [group('By region', (r) => normReg(r.e.region)), group('By type', (r) => r.e.type)] }; })(),
       ...(() => { const nm = String((typeof hub !== 'undefined' && hub.uid) || '').split(' ')[0]; const h = new Date().getHours();
         const hello = (h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening') + (nm && nm !== 'Team' ? ', ' + nm : '') + '.';
         const end = new Date(TODAY.getTime() + 14 * 864e5).toISOString().slice(0, 10); const rows = [];
