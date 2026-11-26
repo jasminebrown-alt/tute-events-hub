@@ -1179,6 +1179,14 @@ If something needs a change to how the Hub itself works (a new page, button or l
       <button type="button" data-on-click="{{r.open}}" style="display: grid; grid-template-columns: 2fr 0.8fr 1fr 1fr 1fr 1fr 0.6fr 0.9fr; gap: 12px; width: 100%; text-align: left; border: 0; border-top: 1px solid rgba(0,46,56,0.08); background: #FFFFFF; padding: 13px 20px; align-items: center; font: 500 13.5px/1.35 Inter, sans-serif; color: #002E38"><span style="font-weight: 600">{{r.name}}</span><span style="color: #5B6F74">{{r.date}}</span><span style="font-weight: 700">{{r.forecastL}}</span><span>{{r.committedL}}</span><span style="color: #0B6433">{{r.actualL}}</span><span>{{r.toPayL}}</span><span>{{r.leadsL}}</span><span>{{r.cplL}}</span></button>
     </sc-for>
   </div>
+  <div class="card" style="overflow: hidden">
+    <div style="padding: 18px 20px 12px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap"><span style="display: flex; flex-direction: column; gap: 4px"><span class="eyebrow">Shared event costs · {{spSharedTotalL}}</span><span style="font: 400 12.5px/1.4 Inter, sans-serif; color: #5B6F74">Merch, bulk print, stand kit and other costs used across events. They count against the budget but not against any one event’s cost per lead.</span></span>
+      <sc-if value="{{canEdit}}" hint-placeholder-val="{{ true }}"><button type="button" data-on-click="{{addShared}}" style="border: 0; background: #002E38; color: #FFFFFF; border-radius: 999px; padding: 9px 14px; font: 600 12.5px/1 Inter, sans-serif; white-space: nowrap">+ Add shared cost</button></sc-if></div>
+    <sc-if value="{{hasShared}}" hint-placeholder-val="{{ true }}"><div style="display: flex; gap: 6px; flex-wrap: wrap; padding: 0 20px 12px"><sc-for list="{{spSharedCats}}" as="k" hint-placeholder-count="3"><span class="pill" style="background: #F7F0E8; color: #002E38">{{k.label}}</span></sc-for></div>
+    <div style="display: grid; grid-template-columns: 2fr 1fr 1.3fr 1fr 1fr 1.2fr; gap: 12px; padding: 12px 20px; background: #F7F0E8"><span class="th">What</span><span class="th">Category</span><span class="th">Supplier</span><span class="th">Amount</span><span class="th">Status</span><span class="th">Paid / due</span></div>
+    <sc-for list="{{spShared}}" as="x" hint-placeholder-count="3"><button type="button" data-on-click="{{x.edit}}" style="display: grid; grid-template-columns: 2fr 1fr 1.3fr 1fr 1fr 1.2fr; gap: 12px; width: 100%; text-align: left; border: 0; border-top: 1px solid rgba(0,46,56,0.08); background: #FFFFFF; padding: 12px 20px; align-items: center; font: 500 13.5px/1.35 Inter, sans-serif; color: #002E38"><span style="display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 600">{{x.what}}</span><span style="font: 400 12px/1.3 Inter, sans-serif; color: #5B6F74">{{x.note}}</span></span><span>{{x.cat}}</span><span style="color: #5B6F74">{{x.supplier}}</span><span style="font-weight: 700">{{x.amountL}}</span><span><span class="pill" style="background: {{x.status.bg}}; color: {{x.status.fg}}">{{x.status.label}}</span></span><span style="font: 500 12.5px/1.3 Inter, sans-serif; color: #5B6F74">{{x.when}}</span></button></sc-for></sc-if>
+    <sc-if value="{{noShared}}" hint-placeholder-val="{{ false }}"><div style="padding: 4px 20px 18px; color: #5B6F74; font: 400 13.5px/1.45 Inter, sans-serif">Nothing added for this year yet. Add the merch restock, bulk leaflet runs, banners and similar here.</div></sc-if>
+  </div>
   <sc-if value="{{hasSpCash}}" hint-placeholder-val="{{ true }}"><div class="card" style="overflow: hidden">
     <div style="padding: 18px 20px 12px; display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap"><span class="eyebrow">Money out by financial year</span><span style="font: 400 12.5px/1.3 Inter, sans-serif; color: #5B6F74">When it’s paid (or due), Sept–Aug. Use this to match finance.</span></div>
     <div style="display: grid; grid-template-columns: 1fr 1.4fr 1.6fr 1fr; gap: 12px; padding: 12px 20px; background: #F7F0E8"><span class="th">Financial year</span><span class="th">For that year’s events</span><span class="th">Deposits for other years’ events</span><span class="th">Total</span></div>
@@ -2058,7 +2066,7 @@ If something needs a change to how the Hub itself works (a new page, button or l
 
   renderVals() {
     const S = this.state;
-    const { PEOPLE, INITIALS, SETTINGS, ASSOCIATE_BY_CAT, SIMPLE, MERCH, EVENTS, TEMPLATES, PHASES, PIPELINE, REQUESTS, HISTORY } = this.data(); const STOCK = this.data().STOCK || null; const STD_TASKS = this.data().STD_TASKS || [];
+    const { PEOPLE, INITIALS, SETTINGS, ASSOCIATE_BY_CAT, SIMPLE, MERCH, EVENTS, TEMPLATES, PHASES, PIPELINE, REQUESTS, HISTORY } = this.data(); const STOCK = this.data().STOCK || null; const SHARED = this.data().SHARED_COSTS || []; const STD_TASKS = this.data().STD_TASKS || [];
     const tplOf = (ev) => (TEMPLATES || {})[ev.template || 'exhibition'] || { label: 'Event', standLabel: 'Stand', standFields: ['number', 'size', 'build', 'supplier', 'signoff'], checklist: true, render: true, tasks: [] };
     const set = (o) => this.setState(o);
     const TODAY = new Date(); const TODAY_ISO = new Date(TODAY.getTime() - TODAY.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); TODAY.setHours(0, 0, 0, 0);
@@ -2736,26 +2744,38 @@ const PORTAL_KINDS = ['Exhibitor portal', 'Badges and registration', 'Stand serv
         return { id: e.id, name: e.short || e.name, date: dm(e.start), start: e.start, term: termAt(e.start), forecast: cc.forecast, committed: cc.committed, actual: cc.actual, toPay,
           forecastL: gbp(cc.forecast), committedL: gbp(cc.committed), actualL: cc.actual ? gbp(cc.actual) : '-', toPayL: toPay ? gbp(toPay) : '-', leadsL: leads ? String(leads) : '-', cplL: leads && cc.forecast ? gbp(Math.round(cc.forecast / leads)) : '-',
           past: cc.past, open: () => set({ screen: 'event', eventId: e.id, tab: 'budget' }) }; }).sort((a, b) => a.start.localeCompare(b.start));
+      const edShared = (idx) => () => { if (!this.canEdit) return; this._ed = {}; set({ edit: { kind: 'shared', idx }, editDraft: {}, editErr: '' }); };
       const sum = (k) => rows.reduce((s, r) => s + r[k], 0);
-      const forecast = sum('forecast'), committed = sum('committed'), actual = sum('actual'), toPay = sum('toPay');
+      const SH_CAT = { 'Merch': 'Event Giveaways', 'Print': 'Printing', 'Courier': 'Courier', 'Stand kit': 'Event Collateral', 'Collateral': 'Event Collateral', 'Pre and post event marketing': 'Pre & Post Event Marketing', 'Tools and subscriptions': 'Event Costs', 'Other': 'Event Costs' };
+      const shYr = (c) => c.year || yrOf(c.due || c.paidOn || TODAY_ISO);
+      const shAll = SHARED.map((c, i) => ({ c, i, amt: Math.max(Number(c.amount) || 0, Number(c.paid) || 0), paid: Number(c.paid) || 0, committed: ['Paid', 'Committed', 'Booked', 'Part-paid'].includes(c.status) }));
+      const shRows = shAll.filter((x) => shYr(x.c) === SPY);
+      const shF = shRows.reduce((t, x) => t + x.amt, 0), shC = shRows.filter((x) => x.committed).reduce((t, x) => t + x.amt, 0), shA = shRows.reduce((t, x) => t + x.paid, 0), shT = shRows.filter((x) => x.c.status !== 'Paid').reduce((t, x) => t + Math.max(0, x.amt - x.paid), 0);
+      const shByCat = {}; shRows.forEach((x) => { const k = SH_CAT[x.c.cat] || 'Event Costs'; shByCat[k] = (shByCat[k] || 0) + x.amt; });
+      const spShared = shRows.map((x) => ({ what: x.c.what || '-', cat: x.c.cat || 'Other', supplier: x.c.supplier || '-', amountL: x.amt ? gbp(x.amt) : 'TBC', status: pill(x.c.status || 'Estimate'), when: x.c.paidOn ? 'Paid ' + full(x.c.paidOn) : x.c.due ? 'Due ' + full(x.c.due) : '-', note: x.c.note || '', edit: edShared(x.i) }));
+      const evF = sum('forecast'), evC = sum('committed'), evA = sum('actual');
+      const forecast = evF + shF, committed = evC + shC, actual = evA + shA, toPay = sum('toPay') + shT;
       const base = Math.max(annual, forecast, 1); const pc = (n) => Math.min(100, Math.round(n / base * 100));
       const unpaid = [];
       all.forEach((x) => x.c.lines.forEach((l) => { if (l.status.label === 'Paid') return; const due = Math.max(l.est, l.act) - l.act; if (due <= 0 && l.status.label !== 'Cost TBC') return;
         const dd = l.due || ''; const late = dd && dd < TODAY_ISO;
         unpaid.push({ ev: x.ev.short || x.ev.name, start: x.ev.start, key: dd || x.ev.start, amt: due, item: l.cat, supplier: l.supplier, amountL: due > 0 ? gbp(due) : 'TBC', status: l.status, dueL: dd ? full(dd) + (yrOf(dd) !== yrOf(x.ev.start) ? ' · paid in ' + yrOf(dd) : '') : 'Not set', dueFg: late ? '#C21F62' : dd ? '#002E38' : '#8BA0A4', open: () => set({ screen: 'event', eventId: x.ev.id, tab: 'budget' }) }); }));
+      shAll.forEach((x) => { if (x.c.status === 'Paid') return; const due = x.amt - x.paid; if (due <= 0 && x.c.status !== 'Cost TBC') return; const dd = x.c.due || '';
+        unpaid.push({ ev: 'Shared: ' + (x.c.cat || 'Other'), start: dd || TODAY_ISO, key: dd || '9999', amt: due, item: x.c.what || '-', supplier: x.c.supplier || '-', amountL: due > 0 ? gbp(due) : 'TBC', status: pill(x.c.status || 'Estimate'), dueL: dd ? full(dd) : 'Not set', dueFg: dd && dd < TODAY_ISO ? '#C21F62' : dd ? '#002E38' : '#8BA0A4', open: edShared(x.i) }); });
       unpaid.sort((a, b) => a.key.localeCompare(b.key));
       // money out by financial year (Sept–Aug): paid on its paid date, still to pay on its due date, otherwise the event's year
       const cash = {}; const addC = (fy, own, n) => { if (!n) return; const c = cash[fy] || (cash[fy] = { own: 0, other: 0 }); if (own) c.own += n; else c.other += n; };
       all.filter((x) => x.ev.booking !== 'Cancelled').forEach((x) => { const ey = yrOf(x.ev.start); x.c.lines.forEach((l) => { const tot = Math.max(l.est, l.act); if (l.act) { const fy = yrOf(l.paidOn || x.ev.start); addC(fy, fy === ey, l.act); } if (l.status.label !== 'Paid' && tot > l.act) { const fy = yrOf(l.due || x.ev.start); addC(fy, fy === ey, tot - l.act); } }); });
+      shAll.forEach((x) => { const own = shYr(x.c); if (x.paid) { const fy = yrOf(x.c.paidOn || x.c.due || '') ; addC(x.c.paidOn ? fy : own, (x.c.paidOn ? fy : own) === own, x.paid); } if (x.c.status !== 'Paid' && x.amt > x.paid) { const fy = x.c.due ? yrOf(x.c.due) : own; addC(fy, fy === own, x.amt - x.paid); } });
       const spCash = Object.keys(cash).sort().map((fy) => ({ fy, ownL: gbp(Math.round(cash[fy].own)), otherL: cash[fy].other ? gbp(Math.round(cash[fy].other)) : '-', totalL: gbp(Math.round(cash[fy].own + cash[fy].other)), bg: fy === SPY ? '#F7F0E8' : '#FFFFFF' }));
       const NY = (TERMS.find((t) => t.yr > CUR_YR) || {}).yr || ''; const nyKey = 'eventsBudget_' + NY.replace('-', '_'); const nyBudget = Number((SETTINGS || {})[nyKey]) || 0;
       const nyEv = all.filter((x) => x.ev.booking !== 'Cancelled' && yrOf(x.ev.start) === NY); const nyCommitted = nyEv.reduce((t, x) => t + x.c.committed, 0);
       const nextPay = unpaid.filter((u) => u.key >= TODAY_ISO && u.amt > 0)[0];
       const byTerm = TERMS.map((t) => { const rs = rows.filter((r) => r.term === t.n); const f = rs.reduce((s, r) => s + r.forecast, 0), a = rs.reduce((s, r) => s + r.actual, 0); return { label: t.label + ' · ' + t.sub, n: String(rs.length), forecastL: gbp(f), actualL: gbp(a), pct: pc(f) }; }).filter((t) => t.n !== '0');
-      return { spCash, hasSpCash: spCash.length > 0, hasNextYr: nyEv.length > 0, nyLabel: NY, nyCount: String(nyEv.length) + (nyEv.length === 1 ? ' event booked' : ' events booked'), nyCommittedL: gbp(Math.round(nyCommitted)), nyBudgetL: nyBudget ? 'of ' + gbp(nyBudget) + ' budget' : '· budget not set yet', nyNextPay: nextPay ? 'Next payment: ' + nextPay.amountL + ' · ' + nextPay.ev + ' · ' + nextPay.dueL.split(' · ')[0] : 'No payment dates added yet', nyEvents: nyEv.slice(0, 4).map((x) => ({ name: x.ev.short || x.ev.name, when: full(x.ev.start) })), goNextYr: () => set({ screen: 'spend', spYear: NY }), spYears, spYear: SPY, spRows: rows, spUnpaid: unpaid.slice(0, 30), spHasUnpaid: unpaid.length > 0, spNoUnpaid: unpaid.length === 0, spByTerm: byTerm,
+      return { spShared, hasShared: spShared.length > 0, noShared: !spShared.length, spSharedTotalL: gbp(Math.round(shF)), spSharedCats: Object.keys(shByCat).map((k) => ({ label: k + ': ' + gbp(Math.round(shByCat[k])) })), addShared: edShared(-1), spEventsTotalL: gbp(Math.round(evF)), spCash, hasSpCash: spCash.length > 0, hasNextYr: nyEv.length > 0, nyLabel: NY, nyCount: String(nyEv.length) + (nyEv.length === 1 ? ' event booked' : ' events booked'), nyCommittedL: gbp(Math.round(nyCommitted)), nyBudgetL: nyBudget ? 'of ' + gbp(nyBudget) + ' budget' : '· budget not set yet', nyNextPay: nextPay ? 'Next payment: ' + nextPay.amountL + ' · ' + nextPay.ev + ' · ' + nextPay.dueL.split(' · ')[0] : 'No payment dates added yet', nyEvents: nyEv.slice(0, 4).map((x) => ({ name: x.ev.short || x.ev.name, when: full(x.ev.start) })), goNextYr: () => set({ screen: 'spend', spYear: NY }), spYears, spYear: SPY, spRows: rows, spUnpaid: unpaid.slice(0, 30), spHasUnpaid: unpaid.length > 0, spNoUnpaid: unpaid.length === 0, spByTerm: byTerm,
         spKpis: [
           { k: 'Events budget ' + SPY, v: annual ? gbp(annual) : 'Not set', sub: annual ? 'Set by Marketing' : 'Click “Set budget” to add it', color: '#002E38' },
-          { k: 'Forecast spend', v: gbp(Math.round(forecast)), sub: rows.length + ' events, estimates or actuals', color: annual && forecast > annual ? '#C21F62' : '#002E38' },
+          { k: 'Forecast spend', v: gbp(Math.round(forecast)), sub: gbp(Math.round(evF)) + ' events + ' + gbp(Math.round(shF)) + ' shared', color: annual && forecast > annual ? '#C21F62' : '#002E38' },
           { k: 'Committed', v: gbp(Math.round(committed)), sub: 'Booked, part-paid or paid', color: '#002E38' },
           { k: 'Paid so far', v: gbp(Math.round(actual)), sub: 'Actual amounts entered', color: '#0B6433' },
           { k: annual ? 'Left to allocate' : 'Still to pay', v: annual ? gbp(Math.round(annual - forecast)) : gbp(Math.round(toPay)), sub: annual ? (annual - forecast < 0 ? 'Over budget' : 'Budget minus forecast') : 'Not yet marked paid', color: annual && annual - forecast < 0 ? '#C21F62' : '#002E38' }],
@@ -3151,6 +3171,21 @@ const PORTAL_KINDS = ['Exhibitor portal', 'Badges and registration', 'Stand serv
           let id = E.pid; if (!id) { id = init.toLowerCase(); while (PEOPLE[id]) id += 'x'; }
           const rec = Object.assign({}, p, { name: v.name, init, role: v.role, team: v.team, mobile: v.mobile, away: !!v.away }); if (v.away && v.cover) rec.cover = v.cover; else delete rec.cover;
           this.patchMaster && this.patchMaster({ PEOPLE: { [id]: rec }, INITIALS: { [init]: id } }); done(); };
+      }
+      if (E.kind === 'shared') {
+        const arr = (this.data().SHARED_COSTS || []).slice(); const c = E.idx >= 0 ? arr[E.idx] : { what: '', cat: 'Merch', supplier: '', amount: '', paid: '', status: 'Estimate', year: S.spYear || CUR_YR, due: '', paidOn: '', note: '' };
+        const yrs = Array.from(new Set(TERMS.map((t) => t.yr))).slice(0, 3);
+        title = E.idx >= 0 ? 'Edit shared cost' : 'Add a shared event cost';
+        fields = [F('what', 'What it’s for *', 'text', c.what, { hint: 'e.g. Merch restock: 2,000 pens, 500 bags, 300 bottles' }),
+          F('cat', 'Category', 'chips', c.cat, { options: ['Merch', 'Print', 'Stand kit', 'Collateral', 'Courier', 'Pre and post event marketing', 'Tools and subscriptions', 'Other'].map((x) => ({ v: x, label: x })) }),
+          F('supplier', 'Supplier', 'text', c.supplier, { hint: 'e.g. Totally Branded, Vistaprint' }),
+          F('amount', 'Amount (£, ex VAT)', 'number', c.amount), F('paid', 'Paid so far (£, ex VAT)', 'number', c.paid),
+          F('status', 'Status', 'chips', c.status || 'Estimate', { options: ['Estimate', 'Cost TBC', 'Committed', 'Part-paid', 'Paid'].map((x) => ({ v: x, label: x })) }),
+          F('year', 'Budget year', 'chips', c.year || CUR_YR, { options: yrs.map((y) => ({ v: y, label: y })) }),
+          F('due', 'Payment due', 'date', c.due), F('paidOn', 'Date paid', 'date', c.paidOn), F('note', 'Notes', 'text', c.note, { hint: 'e.g. Used across all events this year' })];
+        save = () => { const v = vals(); if (!v.what) return err('Say what the cost is for.'); const row = { what: v.what, cat: v.cat || 'Other', supplier: v.supplier, amount: Number(v.amount) || 0, paid: Number(v.paid) || 0, status: v.status, year: v.year || CUR_YR, due: v.due, paidOn: v.paidOn, note: v.note };
+          if (E.idx >= 0) arr[E.idx] = row; else arr.push(row); this.patchMaster && this.patchMaster({ SHARED_COSTS: arr }); done(); };
+        if (E.idx >= 0) { del = () => { arr.splice(E.idx, 1); this.patchMaster && this.patchMaster({ SHARED_COSTS: arr }); done(); }; delL = 'Remove'; }
       }
       if (E.kind === 'annual') {
         const SPY2 = S.spYear || CUR_YR; const bKey2 = SPY2 === '2026-27' ? 'eventsBudget' : 'eventsBudget_' + SPY2.replace('-', '_');
