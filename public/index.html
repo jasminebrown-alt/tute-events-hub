@@ -136,7 +136,7 @@
   function teamShell(cur, title, sub, inner) {
     var o = overlay('', true); o.classList.add('team-home');
     var today = new Date().toISOString().slice(0, 10);
-    var up = (cache.events || []).filter(function (e) { return String(e.end || e.start || '') >= today && e.booking !== 'Cancelled' && !!e.briefShared; });
+    var up = (cache.events || []).filter(function (e) { return String(e.end || e.start || '') >= today && e.booking !== 'Cancelled'; });
     o.querySelector('.bx').innerHTML = '<header class="hero"><img src="logo-white.png" alt="Tute Education" class="hl"><div class="ht"><h1>' + esc(title) + '</h1><p>' + esc(sub) + '</p></div>' +
       '<div class="hs"><span><b>' + up.length + '</b> upcoming</span><span class="dot"></span><span>Kept up to date by Marketing</span></div><span class="blob b1"></span><span class="blob b2"></span></header>' + tabsHtml(cur) + inner +
       '<button class="out" type="button" onclick="tuteSignOut()">Sign out</button>';
@@ -188,7 +188,7 @@
     if (tab === 'cal') return calView();
     if (tab === 'help') return teamHelp();
     var today = new Date().toISOString().slice(0, 10);
-    var upAll = (cache.events || []).filter(function (e) { return String(e.end || e.start || '') >= today && e.booking !== 'Cancelled' && !!e.briefShared; })
+    var upAll = (cache.events || []).filter(function (e) { return String(e.end || e.start || '') >= today && e.booking !== 'Cancelled'; })
       .sort(function (a, b) { return String(a.start).localeCompare(String(b.start)); });
     var P = (cache.master && cache.master.PEOPLE) || {};
     var dd = function (s) { var t = new Date(today + 'T12:00:00'), d = new Date(s + 'T12:00:00'); return Math.round((d - t) / 864e5); };
@@ -211,7 +211,7 @@
       html += upAll.slice(1).map(function (e) { var l2 = left(e), on = !!e.briefShared;
         return (on ? '<a class="ev2" href="#brief-' + esc(e.id) + '" data-id="' + esc(e.id) + '">' : '<div class="ev2 off">') + tile(e) + '<div class="fm">' + lg(e) + '<b>' + esc(e.name) + '</b><small>' + esc(range(e)) + (where(e) ? ' · ' + esc(where(e)) : '') + '</small>' + aud(e) + '<div class="chs">' + chips(e) + '<span class="ty">' + esc(e.type || 'Event') + '</span>' + pill(e) + '</div></div><div class="cd sm"><b>' + esc(l2[0]) + '</b><i>' + esc(l2[1]) + '</i></div>' + (on ? '</a>' : '</div>'); }).join('');
     } else html = '<div class="card">No upcoming events yet.</div>';
-    html = myPanel() + (upAll.length ? '<div class="sec">All events with a briefing</div>' : '') + html;
+    html = myPanel() + (upAll.length ? '<div class="sec">All booked events</div>' : '') + html;
     teamShell('brief', 'Tute events', 'Everything we’re booked to attend. Open a briefing once it’s ready, or request a new event.', html);
     wireTabs();
     document.querySelectorAll('.tg a.feat, .tg a.ev2').forEach(function (a) { a.onclick = function (ev) { ev.preventDefault(); location.hash = 'brief-' + a.dataset.id; location.reload(); }; });
@@ -238,7 +238,7 @@
     var today = new Date().toISOString().slice(0, 10);
     var mine = (cache.events || []).filter(function (e) { return e.start && String(e.end || e.start) >= today && e.booking !== 'Cancelled' && (e.attendees || []).some(function (a) { return a.p === me; }); })
       .sort(function (a, b) { return String(a.start).localeCompare(String(b.start)); });
-    var fbDue = recentEvents().filter(function (e) { return (e.attendees || []).some(function (a) { return a.p === me; }) && (e.feedbackBy || []).indexOf(me) < 0; });
+    var fbDue = recentEvents().filter(function (e) { return (e.attendees || []).some(function (a) { return a.p === me; }) && !(e.feedbackBy || []).length; });
     var kit = (ST.kit || []).filter(function (k) { return k.holder === me; });
     var held = (ST.held || {})[me] || {}, merchTxt = MER.filter(function (m) { return Number(held[m.id]) > 0; }).map(function (m) { return held[m.id] + ' ' + m.name.toLowerCase(); }).join(', ');
     var first = String(P[me].name).split(' ')[0];
@@ -321,7 +321,7 @@
     if (regionSel !== undefined) CAL_STATE.r = regionSel; if (viewSel) CAL_STATE.view = viewSel; if (monthSel) CAL_STATE.month = monthSel;
     var today = new Date().toISOString().slice(0, 10);
     var P = (cache.master && cache.master.PEOPLE) || {};
-    var evs = (cache.events || []).filter(function (e) { return e.start && String(e.end || e.start) >= today && e.booking !== 'Cancelled'; })
+    var evs = (cache.events || []).filter(function (e) { return e.start && (CAL_STATE.view === 'cal' || String(e.end || e.start) >= today) && e.booking !== 'Cancelled'; })
       .sort(function (a, b) { return String(a.start).localeCompare(String(b.start)); })
       .map(function (e) { var w = calWhere(e); return { e: e, w: w, r: calRegion(e, w), who: (e.attendees || []).map(function (a) { return P[a.p] || null; }).filter(Boolean) }; });
     var sel = CAL_STATE.r, view = CAL_STATE.view;
@@ -340,7 +340,7 @@
         '<span class="dt"><b>' + d.getDate() + '</b><i>' + d.toLocaleDateString('en-GB', { month: 'short' }) + '</i></span><div class="fm"><b>' + esc(e.name) + '</b>' +
         '<small>' + esc(dateOf(e)) + ' · ' + esc(placeOf(e)) + (x.r ? ' · ' + esc(x.r) : '') + '</small>' +
         '<small class="who"><span class="wl">Who’s going:</span> ' + esc(whoTxt(x)) + '</small>' +
-        '<div class="chs">' + x.who.map(function (p) { return '<span class="ch" title="' + esc(p.name) + '">' + esc(p.init || '?') + '</span>'; }).join('') + '<span class="ty">' + esc(e.type || 'Event') + '</span>' + (on ? '<span class="rdy">Briefing ready</span>' : '<span class="cs">' + (e.booking === 'To book' ? 'Planned' : 'Booked') + '</span>') + '</div></div>' + (on ? '</a>' : '</div>'); };
+        '<div class="chs">' + x.who.map(function (p) { return '<span class="ch" title="' + esc(p.name) + '">' + esc(p.init || '?') + '</span>'; }).join('') + '<span class="ty">' + esc(e.type || 'Event') + '</span>' + (on ? '<span class="rdy">Briefing ready</span>' : '<span class="cs">' + (String(e.end || e.start) < today ? 'Past event' : e.booking === 'To book' ? 'Planned' : 'Booked') + '</span>') + '</div></div>' + (on ? '</a>' : '</div>'); };
     if (view === 'cal') {
       var months = []; shown.forEach(function (x) { var m = x.e.start.slice(0, 7); if (months.indexOf(m) < 0) months.push(m); });
       var curM = today.slice(0, 7); if (months.indexOf(curM) < 0) months.unshift(curM); months.sort();
@@ -375,7 +375,7 @@
       var month = '';
       shown.forEach(function (x) { var m = new Date(x.e.start + 'T12:00:00').toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }); if (m !== month) { month = m; body += '<div class="sec">' + esc(m) + '</div>'; } body += rowH(x); });
     }
-    if (!shown.length) body = '<div class="card">No upcoming events' + (sel ? ' in the ' + esc(sel) : '') + ' yet.</div>';
+    if (!shown.length && view !== 'cal') body = '<div class="card">No upcoming events' + (sel ? ' in the ' + esc(sel) : '') + ' yet.</div>';
     teamShell('cal', 'Calendar & map', 'What’s on, when, where and who’s going. Briefings open once Marketing has shared them.', '<div class="calbar">' + viewsH + chipsH + '</div>' + body);
     wireTabs();
     document.querySelectorAll('.tg .calf button').forEach(function (b) { b.onclick = function () { calView(b.dataset.r); }; });
@@ -423,25 +423,25 @@
   function fbDate(e) { var d = new Date(e.start + 'T12:00:00'); return d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }); }
   function feedbackList(flash) {
     var me = lsGet(ME_KEY), list = recentEvents().slice().sort(function (a, b) { return String(a.start).localeCompare(String(b.start)); });
-    var isDone = function (e) { return me && (e.feedbackBy || []).indexOf(me) >= 0; };
+    var isDone = function (e) { return (e.feedbackBy || []).length > 0; }; var PP = (cache.master && cache.master.PEOPLE) || {}; var byNames = function (e) { return (e.feedbackBy || []).map(function (x) { return (PP[x] || {}).name || x; }).join(', '); };
     var mine = function (e) { return me && (e.attendees || []).some(function (a) { return a.p === me; }); };
     var todo = list.filter(function (e) { return !isDone(e); }).sort(function (a, b) { return (mine(b) - mine(a)) || String(a.start).localeCompare(String(b.start)); });
     var done = list.filter(isDone).sort(function (a, b) { return String(b.start).localeCompare(String(a.start)); });
-    var row = function (e, d) { return '<div class="rqi"><div><b>' + esc(e.name) + '</b><small>' + esc(fbDate(e)) + (e.venue ? ' · ' + esc(e.venue) : '') + '</small>' + (d ? '<span class="fbd">Your feedback is in</span>' : mine(e) ? '<span class="fbd fbme">You were there</span>' : '') + '</div>' +
-      '<button type="button" class="fbb' + (d ? ' fbx' : '') + '" data-id="' + esc(e.id) + '">' + (d ? 'Edit' : 'Give feedback') + '</button></div>'; };
+    var row = function (e, d) { return '<div class="rqi"><div><b>' + esc(e.name) + '</b><small>' + esc(fbDate(e)) + (e.venue ? ' · ' + esc(e.venue) : '') + '</small>' + (d ? '<span class="fbd">Feedback in' + (byNames(e) ? ' from ' + esc(byNames(e)) : '') + '</span>' : mine(e) ? '<span class="fbd fbme">You were there</span>' : '') + '</div>' +
+      (d ? '<span class="st" style="background:#D6F7E1;color:#0B6433">Closed</span>' : '<button type="button" class="fbb" data-id="' + esc(e.id) + '">Give feedback</button>') + '</div>'; };
     var html = (flash ? '<div class="ok" role="status">' + esc(flash) + '</div>' : '') +
       '<p class="fbi">Been at one of these? Tell Marketing how it went. It takes a few minutes and feeds the event results.</p>' +
       '<div class="fbwho"><label for="fb-me">Showing feedback for</label><select id="fb-me"><option value="">Choose your name…</option>' + bdPeople().map(function (p) { return '<option value="' + esc(p.id) + '"' + (p.id === me ? ' selected' : '') + '>' + esc(p.name) + '</option>'; }).join('') + '</select></div>' +
       '<div class="sec">To do' + (todo.length ? ' · ' + todo.length : '') + '</div>' +
-      (todo.length ? todo.map(function (e) { return row(e, false); }).join('') : '<div class="card">' + (list.length ? 'You’re all caught up. Thank you!' : 'No recent events to give feedback on. Events appear here from their first day for about ten weeks.') + '</div>') +
-      (done.length ? '<details class="fbdone"><summary>Done · ' + done.length + '</summary>' + done.map(function (e) { return row(e, true); }).join('') + '</details>' : '');
+      (todo.length ? todo.map(function (e) { return row(e, false); }).join('') : '<div class="card">' + (list.length ? 'Nothing waiting for feedback. Thank you!' : 'No recent events to give feedback on. Events appear here from their first day for about ten weeks.') + '</div>') +
+      (done.length ? '<details class="fbdone"><summary>Feedback in · ' + done.length + '</summary>' + done.map(function (e) { return row(e, true); }).join('') + '</details>' : '');
     teamShell('feedback', 'Event feedback', 'How did it go? Your answers fill in the event results for Marketing.', html);
     wireTabs();
     document.querySelectorAll('.tg .fbb').forEach(function (b) { b.onclick = function () { feedbackForm(b.dataset.id); }; });
     var sm = document.getElementById('fb-me'); if (sm) sm.onchange = function () { lsSet(ME_KEY, sm.value); feedbackList(); };
   }
   function feedbackForm(id) {
-    var e = (cache.events || []).filter(function (x) { return x.id === id; })[0]; if (!e) return feedbackList();
+    var e = (cache.events || []).filter(function (x) { return x.id === id; })[0]; if (!e) return feedbackList(); if ((e.feedbackBy || []).length) return feedbackList('Feedback for ' + (e.short || e.name) + ' is already in, so the form is closed. Anything to add? Just ask the Marketing team.');
     var me = lsGet(ME_KEY), ppl = bdPeople();
     var opt = function (arr, cur) { return arr.map(function (x) { var v = typeof x === 'string' ? x : x[0], l = typeof x === 'string' ? x : x[1]; return '<option value="' + esc(v) + '"' + (v === cur ? ' selected' : '') + '>' + esc(l) + '</option>'; }).join(''); };
     var n = function (id2, label, ph) { return '<div><label for="' + id2 + '">' + label + '</label><input id="' + id2 + '" inputmode="numeric" placeholder="' + (ph || '0') + '"></div>'; };

@@ -194,6 +194,8 @@ export default async (req) => {
     if (!/^[A-Za-z0-9_-]+$/.test(id) || !(await s.get("events/" + id))) return json({ error: "Pick the event." }, 400);
     const master = await s.get("master/data", { type: "json" });
     if (!/^[a-z0-9]+$/i.test(by) || !(master && master.PEOPLE && master.PEOPLE[by])) return json({ error: "Pick your name." }, 400);
+    const evRec = await s.get("events/" + id, { type: "json" });
+    if ((evRec && Array.isArray(evRec.feedback) && evRec.feedback.length) || (await s.list({ prefix: "feedback/" + id + "/" })).blobs.length) return json({ error: "Feedback for this event is already in, so the form is closed. Just ask the Marketing team if you want to add anything." }, 409);
     const scale = (v) => { const n = num(v); return n ? Math.min(5, Math.max(1, n)) : ""; };
     const SPOKE = ["Headteachers / senior leaders", "SENDCOs / inclusion leads", "Attendance leads", "Local authority / commissioning teams", "Alternative provision leaders", "Teachers / school staff", "MAT / trust leaders", "Other"];
     const rec = { eventId: id, by, at: new Date().toISOString(), form: 2,
